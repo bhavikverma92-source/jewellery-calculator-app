@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16745c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Jewellery Calc">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./app-icon.svg">
+  <title>Jewellery Calculator</title>
+  <style>
+    :root {
+      --ink: #18201c;
+      --muted: #5b655f;
+      --line: #d8ddd7;
+      --paper: #fbfaf6;
+      --panel: #ffffff;
+      --gold: #bf842d;
+      --silver: #6f7c85;
+      --green: #16745c;
+      --red: #a33b34;
+      --shadow: 0 18px 45px rgba(24, 32, 28, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom);
+      background:
+        linear-gradient(135deg, rgba(191, 132, 45, 0.13), transparent 38%),
+        linear-gradient(315deg, rgba(22, 116, 92, 0.11), transparent 34%),
+        var(--paper);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 22px 0 calc(30px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 12px 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 44px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .subhead {
+      margin: 9px 0 0;
+      max-width: 670px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .today {
+      min-width: 170px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 8px;
+      text-align: right;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .today strong {
+      display: block;
+      color: var(--ink);
+      font-size: 18px;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+      gap: 18px;
+      padding-top: 18px;
+      align-items: start;
+    }
+
+    .tool,
+    .result,
+    .records {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .tool {
+      padding: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .payment-field {
+      grid-column: 1;
+    }
+
+    .item-weight-field {
+      grid-column: 2;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid #cbd2cc;
+      border-radius: 7px;
+      padding: 10px 12px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+    }
+
+    input[readonly] {
+      background: #f3f6f2;
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(22, 116, 92, 0.15);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 4px;
+      background: #eef1ed;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+
+    .segmented button {
+      min-height: 42px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .segmented button.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(24, 32, 28, 0.1);
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px 14px;
+      cursor: pointer;
+      color: var(--ink);
+      background: #fff;
+      font-weight: 700;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn.primary {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .btn.warn {
+      color: var(--red);
+    }
+
+    .result {
+      overflow: hidden;
+    }
+
+    .result-head {
+      padding: 18px;
+      color: #fff;
+      background: linear-gradient(135deg, #1e6e58, #243d37);
+    }
+
+    .result-head h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .weight {
+      margin-top: 12px;
+      font-size: clamp(34px, 6vw, 58px);
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .result-body {
+      padding: 16px 18px 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #edf0ec;
+      padding: 9px 0;
+      color: var(--muted);
+    }
+
+    .line strong {
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .records {
+      grid-column: 1 / -1;
+      overflow: hidden;
+    }
+
+    .records-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .records-top h2 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 850px;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #edf0ec;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #f5f6f3;
+    }
+
+    td.amount,
+    td.weight-cell,
+    th.amount,
+    th.weight-cell {
+      text-align: right;
+    }
+
+    .empty {
+      padding: 28px 18px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .note {
+      margin: 13px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .field-note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .install-tip {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 12px;
+      border: 1px solid rgba(22, 116, 92, 0.22);
+      border-radius: 8px;
+      background: rgba(22, 116, 92, 0.08);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 780px) {
+      main {
+        display: flex;
+        flex-direction: column;
+      }
+
+      header {
+        display: block;
+        padding-top: max(12px, env(safe-area-inset-top));
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      .subhead {
+        display: none;
+      }
+
+      .today {
+        margin-top: 14px;
+        text-align: left;
+      }
+
+      .tool {
+        padding: 14px;
+      }
+
+      .result {
+        order: -1;
+      }
+
+      .result,
+      .records {
+        margin-top: 16px;
+      }
+
+      .result-head {
+        padding: 16px;
+      }
+
+      .result-body {
+        padding: 12px 14px 14px;
+        gap: 5px;
+      }
+
+      .line {
+        padding: 8px 0;
+        font-size: 14px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .payment-field,
+      .item-weight-field {
+        grid-column: auto;
+      }
+
+      input,
+      select {
+        min-height: 52px;
+        font-size: 17px;
+      }
+
+      .row-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        margin: 16px -14px -14px;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        background: rgba(255, 255, 255, 0.94);
+        border-top: 1px solid var(--line);
+        backdrop-filter: blur(10px);
+      }
+
+      .row-actions .btn {
+        min-height: 52px;
+      }
+
+      .row-actions .btn.warn {
+        grid-column: 1 / -1;
+      }
+
+      .records-top {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      table {
+        min-width: 720px;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      .field.full,
+      .field:not(.payment-field):not(.item-weight-field) {
+        grid-column: 1 / -1;
+      }
+
+      .payment-field {
+        grid-column: 1;
+      }
+
+      .item-weight-field {
+        grid-column: 2;
+      }
+
+      .payment-field label,
+      .item-weight-field label {
+        font-size: 11px;
+      }
+
+      .payment-field input,
+      .item-weight-field input {
+        padding: 10px 9px;
+      }
+
+      .item-weight-field .field-note {
+        display: none;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .app {
+        width: 100%;
+        padding: 0;
+      }
+
+      .tool,
+      .row-actions,
+      .today,
+      .note,
+      .install-tip {
+        display: none;
+      }
+
+      header {
+        border-bottom: 2px solid #000;
+      }
+
+      main,
+      .records {
+        display: block;
+      }
+
+      .result,
+      .records {
+        box-shadow: none;
+        border-color: #999;
+        margin-top: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Jewellery Weight Calculator</h1>
+        <p class="subhead">Enter payment received to estimate weight, or enter item weight to calculate amount. Add today’s per-gram gold or silver rate and 3% GST is calculated automatically.</p>
+      </div>
+      <div class="today">
+        <span>Today</span>
+        <strong id="todayText">--</strong>
+      </div>
+    </header>
+
+    <main>
+      <section class="tool" aria-label="Calculator form">
+        <h2 class="section-title">Sale Details</h2>
+        <div class="grid">
+          <div class="field full">
+            <label for="customerName">Customer name</label>
+            <input id="customerName" type="text" placeholder="Optional">
+          </div>
+
+          <div class="field full">
+            <label for="calcMode">Calculate from</label>
+            <select id="calcMode">
+              <option value="payment">Payment to weight</option>
+              <option value="weight">Item weight to amount</option>
+            </select>
+          </div>
+
+          <div class="field payment-field">
+            <label for="payment">Payment received</label>
+            <input id="payment" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Example: 25000">
+          </div>
+
+          <div class="field item-weight-field">
+            <label for="itemWeight">Item weight in grams</label>
+            <input id="itemWeight" type="number" inputmode="decimal" min="0" step="0.001" placeholder="Auto calculated">
+            <span class="field-note" id="weightHelp">Auto calculated from payment and selected rate.</span>
+          </div>
+
+          <div class="field">
+            <label for="metal">Metal</label>
+            <select id="metal">
+              <option value="gold">Gold</option>
+              <option value="silver">Silver</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="goldRate">Gold rate per gram</label>
+            <input id="goldRate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Example: 7000">
+          </div>
+
+          <div class="field">
+            <label for="silverRate">Silver rate per gram</label>
+            <input id="silverRate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Example: 90">
+          </div>
+
+          <div class="field">
+            <label for="gstMode">GST mode</label>
+            <select id="gstMode">
+              <option value="split">CGST 1.5% + SGST 1.5%</option>
+              <option value="igst">IGST 3%</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="billNumber">Bill number</label>
+            <input id="billNumber" type="text" placeholder="Optional">
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <button class="btn primary" id="saveBtn" type="button">Save sale</button>
+          <button class="btn" id="printBtn" type="button">Print</button>
+          <button class="btn warn" id="clearBtn" type="button">Clear form</button>
+        </div>
+
+        <button class="btn primary install-tip" id="installBtn" type="button">Install app</button>
+        <p class="note">In payment mode, item weight is calculated automatically from payment and rate. In weight mode, enter weight to calculate amount with 3% GST.</p>
+      </section>
+
+      <aside class="result" aria-label="Calculation result">
+        <div class="result-head">
+          <h2 id="resultTitle">Estimated Weight</h2>
+          <div class="weight" id="weightText">0.000 g</div>
+        </div>
+        <div class="result-body">
+          <div class="line"><span>Selected rate</span><strong id="rateText">₹0.00 / g</strong></div>
+          <div class="line"><span id="paymentLabel">Payment received</span><strong id="paymentText">₹0.00</strong></div>
+          <div class="line"><span id="beforeGstLabel">Taxable value before GST</span><strong id="beforeGstText">₹0.00</strong></div>
+          <div class="line"><span id="gstLabelOne">CGST 1.5%</span><strong id="gstOneText">₹0.00</strong></div>
+          <div class="line"><span id="gstLabelTwo">SGST 1.5%</span><strong id="gstTwoText">₹0.00</strong></div>
+          <div class="line"><span>Total GST 3%</span><strong id="gstTotalText">₹0.00</strong></div>
+        </div>
+      </aside>
+
+      <section class="records" aria-label="Saved sales">
+        <div class="records-top">
+          <h2>Saved Sales</h2>
+          <button class="btn warn" id="clearRecordsBtn" type="button">Clear records</button>
+        </div>
+        <div class="table-wrap" id="recordsWrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const money = new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 2
+    });
+
+    const state = {
+      records: JSON.parse(localStorage.getItem("jewellery-sales-records") || "[]")
+    };
+
+    const fields = {
+      customerName: document.getElementById("customerName"),
+      calcMode: document.getElementById("calcMode"),
+      payment: document.getElementById("payment"),
+      itemWeight: document.getElementById("itemWeight"),
+      metal: document.getElementById("metal"),
+      goldRate: document.getElementById("goldRate"),
+      silverRate: document.getElementById("silverRate"),
+      gstMode: document.getElementById("gstMode"),
+      billNumber: document.getElementById("billNumber")
+    };
+
+    const output = {
+      todayText: document.getElementById("todayText"),
+      resultTitle: document.getElementById("resultTitle"),
+      weightText: document.getElementById("weightText"),
+      rateText: document.getElementById("rateText"),
+      paymentLabel: document.getElementById("paymentLabel"),
+      paymentText: document.getElementById("paymentText"),
+      beforeGstLabel: document.getElementById("beforeGstLabel"),
+      beforeGstText: document.getElementById("beforeGstText"),
+      gstLabelOne: document.getElementById("gstLabelOne"),
+      gstLabelTwo: document.getElementById("gstLabelTwo"),
+      gstOneText: document.getElementById("gstOneText"),
+      gstTwoText: document.getElementById("gstTwoText"),
+      gstTotalText: document.getElementById("gstTotalText"),
+      weightHelp: document.getElementById("weightHelp"),
+      recordsWrap: document.getElementById("recordsWrap")
+    };
+
+    output.todayText.textContent = new Intl.DateTimeFormat("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    }).format(new Date());
+
+    function numberValue(input) {
+      return Number(input.value) || 0;
+    }
+
+    function selectedRate() {
+      return fields.metal.value === "gold" ? numberValue(fields.goldRate) : numberValue(fields.silverRate);
+    }
+
+    function calculate() {
+      const mode = fields.calcMode.value;
+      const enteredPayment = numberValue(fields.payment);
+      const enteredWeight = numberValue(fields.itemWeight);
+      const rate = selectedRate();
+      const fromWeight = mode === "weight";
+      const weight = fromWeight ? enteredWeight : (rate > 0 ? enteredPayment / rate : 0);
+      const taxable = fromWeight ? weight * rate : (enteredPayment ? enteredPayment / 1.03 : 0);
+      const gstTotal = taxable * 0.03;
+      const payment = fromWeight ? taxable + gstTotal : enteredPayment;
+      const split = fields.gstMode.value === "split";
+
+      fields.itemWeight.readOnly = !fromWeight;
+      fields.itemWeight.placeholder = fromWeight ? "Example: 12.500" : "Auto calculated";
+      output.weightHelp.textContent = fromWeight
+        ? "Enter the actual item weight to calculate amount."
+        : "Auto calculated from payment and selected rate.";
+      if (!fromWeight) {
+        fields.itemWeight.value = weight ? weight.toFixed(3) : "";
+      }
+
+      output.resultTitle.textContent = fromWeight ? "Total Amount" : "Estimated Weight";
+      output.weightText.textContent = `${weight.toFixed(3)} g`;
+      output.rateText.textContent = `${money.format(rate)} / g`;
+      output.paymentLabel.textContent = fromWeight ? "Total amount with GST" : "Payment received";
+      output.beforeGstLabel.textContent = fromWeight ? "Amount before GST" : "Taxable value before GST";
+      output.paymentText.textContent = money.format(payment);
+      output.beforeGstText.textContent = money.format(taxable);
+      output.gstTotalText.textContent = money.format(gstTotal);
+
+      if (split) {
+        output.gstLabelOne.textContent = "CGST 1.5%";
+        output.gstLabelTwo.textContent = "SGST 1.5%";
+        output.gstOneText.textContent = money.format(gstTotal / 2);
+        output.gstTwoText.textContent = money.format(gstTotal / 2);
+      } else {
+        output.gstLabelOne.textContent = "IGST 3%";
+        output.gstLabelTwo.textContent = "Other GST";
+        output.gstOneText.textContent = money.format(gstTotal);
+        output.gstTwoText.textContent = money.format(0);
+      }
+
+      return {
+        mode,
+        payment,
+        enteredPayment,
+        rate,
+        weight,
+        taxable,
+        gstTotal,
+        gstMode: fields.gstMode.value,
+        metal: fields.metal.value
+      };
+    }
+
+    function saveRecords() {
+      localStorage.setItem("jewellery-sales-records", JSON.stringify(state.records));
+    }
+
+    function renderRecords() {
+      if (!state.records.length) {
+        output.recordsWrap.innerHTML = '<div class="empty">No saved sales yet.</div>';
+        return;
+      }
+
+      const rows = state.records.map((record, index) => `
+        <tr>
+          <td>${record.date}</td>
+          <td>${record.billNumber || "-"}</td>
+          <td>${record.customerName || "-"}</td>
+          <td>${record.mode === "weight" ? "Weight" : "Payment"}</td>
+          <td>${record.metal}</td>
+          <td class="amount">${money.format(record.payment)}</td>
+          <td class="amount">${money.format(record.rate)} / g</td>
+          <td class="weight-cell">${record.weight.toFixed(3)} g</td>
+          <td class="amount">${money.format(record.gstTotal)}</td>
+          <td><button class="btn warn" type="button" data-delete="${index}">Delete</button></td>
+        </tr>
+      `).join("");
+
+      output.recordsWrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Bill No.</th>
+              <th>Customer</th>
+              <th>From</th>
+              <th>Metal</th>
+              <th class="amount">Payment</th>
+              <th class="amount">Rate</th>
+              <th class="weight-cell">Weight</th>
+              <th class="amount">GST</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function clearForm() {
+      fields.customerName.value = "";
+      fields.payment.value = "";
+      fields.itemWeight.value = "";
+      fields.billNumber.value = "";
+      calculate();
+      if (fields.calcMode.value === "weight") {
+        fields.itemWeight.focus();
+      } else {
+        fields.payment.focus();
+      }
+    }
+
+    Object.values(fields).forEach((field) => {
+      field.addEventListener("input", calculate);
+      field.addEventListener("change", calculate);
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const result = calculate();
+      if (!result.rate || (result.mode === "payment" && !result.enteredPayment) || (result.mode === "weight" && !result.weight)) {
+        alert("Please enter the selected metal rate and the payment or item weight.");
+        return;
+      }
+
+      state.records.unshift({
+        date: new Intl.DateTimeFormat("en-IN").format(new Date()),
+        customerName: fields.customerName.value.trim(),
+        billNumber: fields.billNumber.value.trim(),
+        mode: result.mode,
+        metal: result.metal === "gold" ? "Gold" : "Silver",
+        payment: result.payment,
+        rate: result.rate,
+        weight: result.weight,
+        taxable: result.taxable,
+        gstTotal: result.gstTotal,
+        gstMode: result.gstMode
+      });
+      saveRecords();
+      renderRecords();
+      clearForm();
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("clearBtn").addEventListener("click", clearForm);
+
+    document.getElementById("clearRecordsBtn").addEventListener("click", () => {
+      if (!state.records.length) return;
+      if (confirm("Clear all saved sales from this browser?")) {
+        state.records = [];
+        saveRecords();
+        renderRecords();
+      }
+    });
+
+    output.recordsWrap.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-delete]");
+      if (!button) return;
+      state.records.splice(Number(button.dataset.delete), 1);
+      saveRecords();
+      renderRecords();
+    });
+
+    let deferredInstallPrompt;
+    const installBtn = document.getElementById("installBtn");
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      installBtn.style.display = "block";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installBtn.style.display = "none";
+    });
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("./service-worker.js");
+    }
+
+    calculate();
+    renderRecords();
+  </script>
+</body>
+</html>
